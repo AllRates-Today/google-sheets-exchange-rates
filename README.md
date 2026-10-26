@@ -44,4 +44,5 @@ MIT (this code). Rates from the keyless open endpoint (`CBRATE`, `CBCONVERT`, `C
 - **Register (Free):** [allratestoday.com/register](https://allratestoday.com/register)
 - **Dashboard:** [allratestoday.com/profile](https://allratestoday.com/profile)
 - **Status:** [allratestoday.com/status](https://allratestoday.com/status)
+- **Postman:** [allratestoday.com/postman](https://allratestoday.com/postman/)
 - **GitHub:** [github.com/AllRates-Today/google-sheets-exchange-rates](https://github.com/AllRates-Today/google-sheets-exchange-rates)
