@@ -1,6 +1,6 @@
 # google-sheets-exchange-rates
 
-Official central bank exchange rates as Google Sheets formulas. No API key, no add-on to install, one file to paste.
+Official central bank exchange rates as Google Sheets formulas. No add-on to install, one file to paste.
 
 ```
 =CBRATE("ecb", "USD")            → 1.1712     ECB reference rate, 1 EUR in USD
@@ -9,7 +9,6 @@ Official central bank exchange rates as Google Sheets formulas. No API key, no a
 =CBCONVERT(100, "USD", "EUR")    → 86.37      via the ECB table
 =CBDATE("fed")                   → 2026-08-31
 =CBTABLE("boe")                  → the whole table as rows
-=CBHISTORY("ecb", 2026)          → every 2026 rate as rows
 ```
 
 ## Install
@@ -20,9 +19,13 @@ Official central bank exchange rates as Google Sheets formulas. No API key, no a
 
 Or use **Use this template** on GitHub to keep your own copy, and push it to a sheet with [clasp](https://github.com/google/clasp).
 
+## API key
+
+Tax and customs sources (`hmrc`, `ustreasury`, …) and some central banks (`rbi`, …) need a [free API key](https://allratestoday.com/register). In Apps Script open **Project Settings → Script Properties** and add `ALLRATES_API_KEY`. Do not put the key in a cell. `ecb`, `fed`, `boe` and many others work without it.
+
 ## Where the numbers come from
 
-`CBRATE`, `CBCONVERT`, `CBDATE` and `CBTABLE` read the keyless [AllRatesToday open endpoint](https://allratestoday.com/central-bank-rates-api/), which republishes each institution's own table once a day: ECB, Federal Reserve, Bank of England, RBI, PBoC, HMRC, US Treasury and 117 more. `CBHISTORY` reads the daily CSV files in [central-bank-exchange-rates](https://github.com/AllRates-Today/central-bank-exchange-rates) from raw.githubusercontent.com.
+`CBRATE`, `CBCONVERT`, `CBDATE` and `CBTABLE` read [AllRatesToday](https://allratestoday.com/central-bank-rates-api/), which republishes each institution's own table once a day: ECB, Federal Reserve, Bank of England, RBI, PBoC, HMRC, US Treasury and 117 more. History is in the API on the [Medium plan and up](https://allratestoday.com/pricing/).
 
 Rates are cached for 30 minutes inside Apps Script, so a sheet full of formulas makes one request per bank.
 
@@ -34,7 +37,7 @@ These are official daily fixings. For live mid-market rates you need a [free API
 
 ## License
 
-MIT (this code). Rates from the keyless open endpoint (`CBRATE`, `CBCONVERT`, `CBDATE`, `CBTABLE`) are free to use with visible attribution to [AllRatesToday](https://allratestoday.com). The history files `CBHISTORY` reads come from the [central-bank-exchange-rates](https://github.com/AllRates-Today/central-bank-exchange-rates) dataset, which is licensed CC BY-NC 4.0 (non-commercial use only).
+MIT (this code). Rates read without a key are free to use with visible attribution to [AllRatesToday](https://allratestoday.com).
 
 ## 🔗 Links
 

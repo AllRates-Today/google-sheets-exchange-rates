@@ -1,5 +1,5 @@
 /**
- * Official central bank exchange rates in Google Sheets. No API key.
+ * Official central bank exchange rates in Google Sheets.
  *
  * Install: Extensions → Apps Script → paste this file → Save. Then in any cell:
  *
@@ -10,23 +10,31 @@
  *   =CBCONVERT(100, "USD", "EUR", "fed")
  *   =CBTABLE("boe")                     the whole latest table as rows
  *   =CBDATE("ecb")                      publication date of the latest table
- *   =CBHISTORY("ecb", 2026)             every rate the ECB published in 2026 (CSV from GitHub)
  *
- * Data: https://allratestoday.com/central-bank-rates-api/ (keyless open endpoint) and
- * https://github.com/AllRates-Today/central-bank-exchange-rates (daily JSON/CSV files).
- * Open endpoint: free to use with visible attribution to AllRatesToday.
- * Dataset files (CBHISTORY): CC BY-NC 4.0, non-commercial use only.
+ * API key: tax and customs sources (hmrc, ustreasury, ...) and some central banks (rbi, ...)
+ * need a free key from https://allratestoday.com/register. In Apps Script open
+ * Project Settings → Script Properties and add ALLRATES_API_KEY. Never put it in a cell.
+ *
+ * Data: https://allratestoday.com/central-bank-rates-api/
+ * Use without a key needs visible attribution to AllRatesToday.
  */
 
 var OPEN_ = 'https://allratestoday.com/api/open/central-bank/';
-var FILES_ = 'https://raw.githubusercontent.com/AllRates-Today/central-bank-exchange-rates/main/data/';
 
 function table_(bank) {
   bank = String(bank || 'ecb').toLowerCase();
   var cache = CacheService.getScriptCache();
   var hit = cache.get('cb:' + bank);
   if (hit) return JSON.parse(hit);
-  var res = UrlFetchApp.fetch(OPEN_ + bank, { muteHttpExceptions: true });
+  var key = PropertiesService.getScriptProperties().getProperty('ALLRATES_API_KEY');
+  var res = UrlFetchApp.fetch(OPEN_ + encodeURIComponent(bank), {
+    muteHttpExceptions: true,
+    headers: key ? { Authorization: 'Bearer ' + key } : {}
+  });
+  if (res.getResponseCode() === 401) {
+    throw new Error('"' + bank + '" needs a free API key from https://allratestoday.com/register. ' +
+      'Add it as ALLRATES_API_KEY in Apps Script → Project Settings → Script Properties.');
+  }
   if (res.getResponseCode() !== 200) throw new Error('No published table for "' + bank + '"');
   var text = res.getContentText();
   cache.put('cb:' + bank, text, 1800); // tables change once a day; 30 min cache
@@ -106,17 +114,11 @@ function CBTABLE(bank) {
 }
 
 /**
- * Every rate a bank published in a year, from the daily CSV files.
+ * Yearly history. The CSV files this read are no longer available.
  * @param {string} bank
  * @param {number} year
- * @return {Array<Array>}
  * @customfunction
  */
 function CBHISTORY(bank, year) {
-  var url = FILES_ + String(bank).toLowerCase() + '/history/' + year + '.csv';
-  var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
-  if (res.getResponseCode() !== 200) throw new Error('No history file at ' + url);
-  return Utilities.parseCsv(res.getContentText()).map(function (row, i) {
-    return i === 0 ? row : [row[0], row[1], row[2], row[3], Number(row[4])];
-  });
+  throw new Error('CBHISTORY has ended. History is in the API on the Medium plan and up: https://allratestoday.com/pricing/');
 }
